@@ -20,7 +20,7 @@ button{height:40px;border-radius:6px;border:1px solid var(--ln);background:var(-
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.st{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:12px}
 .st b{display:block;font-size:26px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}.st small{color:var(--mu)}.good b{color:var(--ok)}.bad b{color:var(--rj)}
 .an{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.cap{color:var(--mu);font-size:12px;margin:0 0 10px}
-.tl{display:flex;align-items:flex-end;gap:2px;height:110px}.tl .c{flex:1;min-width:2px;height:100%;display:flex;flex-direction:column;justify-content:flex-end}.tl i{display:block}
+.tl{display:flex;align-items:flex-end;gap:1px;height:110px;overflow:hidden}.tl .c{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end}.tl i{display:block}
 .ps{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin-bottom:8px;font-size:13px}.ps .b{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}.ps .b i{display:block;height:100%;background:var(--ok)}
 table{width:100%;border-collapse:collapse;font-size:13px}td{padding:6px 0;border-bottom:1px solid var(--ln)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}td:first-child{color:var(--mu)}
 </style>
@@ -69,7 +69,7 @@ es.onmessage=m=>{const e=JSON.parse(m.data);
 if(e.ev=='error')end('Error: '+e.msg);
 else if(e.ev=='round'&&e.mode=='speculative'){rounds.push(e);e.emitted.forEach((t,i)=>{const s=document.createElement('span');
 if(i<e.accepted)s.className='a';else{if(!e.bonus&&e.drafts[e.accepted]!=null){const x=document.createElement('span');x.className='x';x.textContent=e.drafts[e.accepted];$('out').append(x)}s.className=e.bonus?'n':'s'}
-s.textContent=t;$('out').append(s)});render()}
+s.textContent=t;if(!t.trim())s.style.padding='0';$('out').append(s)});render()}
 else if(e.ev=='done'){R[e.mode]=e;render();if(e.mode=='speculative'&&$('base').checked)$('status').textContent='Running plain decoding for comparison…';else end('Done.')}};
 es.onerror=()=>{if($('go').disabled)end('Connection closed.')}};
 render();
