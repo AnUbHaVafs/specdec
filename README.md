@@ -4,6 +4,14 @@ Draft model proposes k tokens, target verifies all of them in one forward pass, 
 
 Results page: https://huggingface.co/spaces/anubhav844/specdec-results
 
+<img width="1920" height="868" alt="ui-tokens" src="https://github.com/user-attachments/assets/eb15d243-347d-41e6-9946-10354997d48b" />
+<img width="1920" height="868" alt="ui-analysis" src="https://github.com/user-attachments/assets/5e5bf5c6-524c-4c20-b121-266e5ce08993" />
+<img width="1181" height="802" alt="Screenshot 2026-12-06 015048" src="https://github.com/user-attachments/assets/0cf80a73-4915-4710-8750-db8b91a810ae" />
+<img width="1011" height="773" alt="Screenshot 2026-12-06 015053" src="https://github.com/user-attachments/assets/3bc717c4-4127-4895-82c2-8515ee73daca" />
+
+
+
+
 - `specdec/core.py` — the algorithm (model-agnostic, protocol-based)
 - `specdec/stubs.py` — deterministic toy models for tests (no GPU)
 - `specdec/hf_models.py` — real Hugging Face models (Kaggle GPU)
