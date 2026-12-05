@@ -1,46 +1,76 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SpecViz</title>
 <style>
-:root{--bg:#0d1117;--card:#161b22;--bd:#30363d;--tx:#e6edf3;--mu:#8b949e;--g:#3fb950;--o:#f0883e;--b:#58a6ff;--r:#f85149}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;padding:16px;max-width:1000px;margin:auto}
-h1{font-size:20px}.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:12px}
-.row{display:flex;flex-wrap:wrap;gap:12px}label{display:flex;flex-direction:column;gap:4px;color:var(--mu);font-size:12px}
-input,select,textarea,button{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px;font:inherit}
-textarea{width:100%}button{background:#238636;border-color:#238636;cursor:pointer;padding:8px 16px}button:disabled{opacity:.5}
-#out{white-space:pre-wrap;line-height:1.7;min-height:80px}.a{color:var(--g)}.s{color:var(--o)}.n{color:var(--b)}
-.x{color:var(--r);text-decoration:line-through;font-size:12px;opacity:.8}
-.m{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.m div{background:var(--bg);border-radius:6px;padding:8px}
-.m b{display:block;font-size:20px}.m span{color:var(--mu);font-size:12px}
-#bars{display:flex;align-items:flex-end;gap:2px;height:70px}#bars i{flex:1;background:var(--g);min-width:2px;border-radius:2px 2px 0 0}
-.mu{color:var(--mu);font-size:12px}
+:root{--bg:#0f1218;--pn:#171b24;--ln:#272d3a;--tx:#e8eaf0;--mu:#8a93a6;--ac:#7c8cff;--ok:#5fd38d;--rs:#f2a65a;--bn:#6cb6ff;--rj:#ef6b73;--drf:#9b8cff;--ver:#4cc9c0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 20px 48px}h1{font-size:24px;margin:0 0 4px}header p{margin:0 0 24px;color:var(--mu);max-width:70ch}
+.app{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}@media(max-width:860px){.app{grid-template-columns:1fr}}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:16px}.pn h2{font-size:14px;margin:0 0 12px}
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.f label,.rw{font-size:13px;color:var(--mu)}.rw{display:flex;justify-content:space-between}.rw b{color:var(--tx);font-variant-numeric:tabular-nums}
+input[type=text],input[type=number],select,textarea{width:100%;height:36px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:0 10px;font:inherit}
+textarea{height:92px;padding:8px 10px;resize:vertical}input[type=range]{width:100%;accent-color:var(--ac)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chk{display:flex;gap:8px;align-items:center;margin:2px 0 16px;color:var(--tx)}
+button{height:40px;border-radius:6px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;cursor:pointer;padding:0 14px}
+#go{width:100%;background:var(--ac);border-color:var(--ac);color:#0b0e16;font-weight:600}#go:disabled{opacity:.55;cursor:wait}
+#status{margin:10px 0 0;color:var(--mu);font-size:13px;min-height:20px}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}.lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px;font-size:13px;color:var(--mu)}
+.lg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--c)}
+#out{font:14px/2.1 ui-monospace,Consolas,monospace;white-space:pre-wrap;min-height:130px;overflow-wrap:anywhere}#out:empty::before{content:"Press Run to stream a generation.";color:var(--mu);font-family:system-ui}
+#out span{padding:2px 1px;border-radius:3px}.a{background:#5fd38d22;color:var(--ok)}.s{background:#f2a65a26;color:var(--rs)}.n{background:#6cb6ff22;color:var(--bn)}
+.x{background:#ef6b7320;color:var(--rj);text-decoration:line-through;font-size:12px;opacity:.8;margin:0 2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.st{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:12px}
+.st b{display:block;font-size:26px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}.st small{color:var(--mu)}.good b{color:var(--ok)}.bad b{color:var(--rj)}
+.an{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.cap{color:var(--mu);font-size:12px;margin:0 0 10px}
+.tl{display:flex;align-items:flex-end;gap:2px;height:110px}.tl .c{flex:1;min-width:2px;height:100%;display:flex;flex-direction:column;justify-content:flex-end}.tl i{display:block}
+.ps{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin-bottom:8px;font-size:13px}.ps .b{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}.ps .b i{display:block;height:100%;background:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:6px 0;border-bottom:1px solid var(--ln)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}td:first-child{color:var(--mu)}
 </style>
-<h1>SpecViz — speculative decoding, live</h1>
-<div class=card><textarea id=prompt rows=2>Explain what a KV cache is.</textarea><div class=row style=margin-top:8px>
-<label>Draft model<select id=draft></select></label><label>Target model<select id=target></select></label>
-<label>Speculation depth K: <b id=kv>4</b><input id=k type=range min=0 max=8 value=4></label>
-<label>Temperature<input id=temp type=number value=0.7 step=.1 min=.1 max=2 style=width:70px></label>
-<label>Max tokens<input id=max type=number value=64 min=8 max=256 style=width:80px></label>
-<label>Compare with baseline<input id=base type=checkbox checked></label>
-<button id=go style=align-self:end>Run</button></div></div>
-<div class=card><div id=out class=mu>Output appears here. <span class=a>green</span> accepted · <span class=s>orange</span> resampled by target · <span class=n>blue</span> bonus · <span class=x>red</span> rejected draft</div></div>
-<div class=card><div class=m id=met></div></div>
-<div class=card><div class=mu>Tokens emitted per round (taller = draft guessed better)</div><div id=bars></div></div>
+<div class=wrap><header><h1>SpecViz</h1><p>A small draft model guesses several tokens ahead, and the large target model checks them all in one pass. Run real models and see which guesses survive.</p></header>
+<div class=app>
+<aside class=pn><h2>Settings</h2>
+<div class=f><label for=prompt>Prompt</label><textarea id=prompt>Explain what a KV cache is in two sentences.</textarea></div>
+<div class=f><label for=draft>Draft model</label><select id=draft></select></div>
+<div class=f><label for=target>Target model</label><select id=target></select></div>
+<div class=f><div class=rw><label for=k>Speculation depth (K)</label><b id=kv>2</b></div><input id=k type=range min=0 max=8 value=2></div>
+<div class="two f"><div class=f><label for=temp>Temperature</label><input id=temp type=number value=0.7 step=.1 min=.1 max=2></div><div class=f><label for=max>Max tokens</label><input id=max type=number value=64 min=8 max=256></div></div>
+<label class=chk><input id=base type=checkbox checked> Compare with plain decoding</label>
+<button id=go>Run</button><div id=status></div></aside>
+<div class=col>
+<div class=pn><h2>Generated text</h2><div class=lg><span style=--c:var(--ok)>Draft accepted</span><span style=--c:var(--rs)>Target resampled</span><span style=--c:var(--bn)>Bonus token</span><span style=--c:var(--rj)>Draft rejected</span></div><div id=out></div></div>
+<div class=stats id=met></div>
+<div class=an>
+<div class=pn><h2>Time per round</h2><p class=cap id=tlc>Draft time and verify time for each round.</p><div class=tl id=tl></div></div>
+<div class=pn><h2>Acceptance by draft position</h2><p class=cap>How often the draft's n-th guess is accepted, given the earlier ones were.</p><div id=pos></div></div>
+<div class=pn><h2>Predicted vs measured</h2><p class=cap>Speedup = tokens per round ÷ (1 + K × draft cost ratio).</p><table id=th></table></div>
+</div></div></div></div>
 <script>
-const $=id=>document.getElementById(id),R={};
+const $=id=>document.getElementById(id);let R={},rounds=[],cfg={};
 fetch('/api/config').then(r=>r.json()).then(c=>{for(const r of['draft','target'])$(r).innerHTML=c[r].map(m=>`<option>${m}</option>`).join('');$('max').max=c.max_tokens});
 $('k').oninput=()=>$('kv').textContent=$('k').value;
-const sp=(c,t)=>{const e=document.createElement('span');e.className=c;e.textContent=t;$('out').append(e)};
-function metrics(){const s=R.speculative,b=R.baseline,f=(v,d=1)=>v==null?'–':v.toFixed(d);
-$('met').innerHTML=[[f(s?.tok_per_s),'tokens/sec (speculative)'],[f(b?.tok_per_s),'tokens/sec (baseline)'],
-[s&&b?f(s.tok_per_s/b.tok_per_s,2)+'×':'–','speedup'],[s?.acceptance==null?'–':f(s.acceptance*100,0)+'%','acceptance rate'],
-[f(s?.tokens_per_round,2),'tokens / round']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}
-$('go').onclick=()=>{$('go').disabled=true;$('out').textContent='';$('bars').innerHTML='';for(const k in R)delete R[k];metrics();
-const q=new URLSearchParams({prompt:$('prompt').value,draft:$('draft').value,target:$('target').value,k:$('k').value,
-temperature:$('temp').value,max_tokens:$('max').value,baseline:$('base').checked?1:0}),es=new EventSource('/api/run?'+q);
+const f=(v,d=1)=>v==null||!isFinite(v)?'–':v.toFixed(d),sum=a=>a.reduce((x,y)=>x+y,0);
+function tile(v,l,cls=''){return `<div class="st ${cls}"><b>${v}</b><small>${l}</small></div>`}
+function render(){const s=R.speculative,b=R.baseline,sp=s&&b?s.tok_per_s/b.tok_per_s:null;
+$('met').innerHTML=tile(f(s?.tok_per_s),'tokens/sec, speculative')+tile(f(b?.tok_per_s),'tokens/sec, plain')+
+tile(sp==null?'–':f(sp,2)+'×','speedup',sp==null?'':sp>1?'good':'bad')+tile(s?.acceptance==null?'–':f(s.acceptance*100,0)+'%','draft acceptance')+tile(f(s?.tokens_per_round,2),'tokens per round');
+const k=cfg.k,n=rounds.length;if(!n)return;
+const mx=Math.max(...rounds.map(r=>r.draft_ms+r.verify_ms));
+$('tl').innerHTML=rounds.map(r=>`<div class=c title="round ${r.round}: draft ${f(r.draft_ms,0)} ms, verify ${f(r.verify_ms,0)} ms"><i style="height:${100*r.draft_ms/mx}%;background:var(--drf)"></i><i style="height:${100*r.verify_ms/mx}%;background:var(--ver)"></i></div>`).join('');
+const D=sum(rounds.map(r=>r.draft_ms)),V=sum(rounds.map(r=>r.verify_ms));
+$('tlc').innerHTML=`<span style=color:var(--drf)>Draft</span> ${f(D,0)} ms and <span style=color:var(--ver)>verify</span> ${f(V,0)} ms in total; drafting is ${f(100*D/(D+V),0)}% of the time.`;
+let h='';for(let i=1;i<=k;i++){const reached=rounds.filter(r=>r.accepted>=i-1).length,ok=rounds.filter(r=>r.accepted>=i).length,p=reached?ok/reached:0;
+h+=`<div class=ps><span>Pos ${i}</span><div class=b><i style="width:${100*p}%"></i></div><span>${f(100*p,0)}%</span></div>`}
+$('pos').innerHTML=h||'<p class=cap>Set K above 0 to see this.</p>';
+if(k>0){const a=sum(rounds.map(r=>r.accepted))/(n*k),c=(D/n/k)/(V/n),e=a>=1?k+1:(1-a**(k+1))/(1-a),pred=e/(1+k*c);
+$('th').innerHTML=[['Acceptance per guess',f(a*100,0)+'%'],['Draft cost vs one target step',f(c,2)+'×'],['Expected tokens per round',f(e,2)],['Predicted speedup',f(pred,2)+'×'],['Measured speedup',sp==null?'run with comparison on':f(sp,2)+'×']].map(([x,y])=>`<tr><td>${x}<td>${y}`).join('')}}
+$('go').onclick=()=>{$('go').disabled=true;$('out').textContent='';$('tl').innerHTML=$('pos').innerHTML=$('th').innerHTML='';R={};rounds=[];
+cfg={draft:$('draft').value,target:$('target').value,k:+$('k').value,temperature:+$('temp').value,max_tokens:+$('max').value};render();
+const q=new URLSearchParams({prompt:$('prompt').value,...cfg,baseline:$('base').checked?1:0}),es=new EventSource('/api/run?'+q);
+const end=m=>{es.close();$('go').disabled=false;$('status').textContent=m};$('status').textContent='Running speculative decoding…';
 es.onmessage=m=>{const e=JSON.parse(m.data);
-if(e.ev=='error'){$('out').textContent='Error: '+e.msg;es.close();$('go').disabled=false}
-else if(e.ev=='round'&&e.mode=='speculative'){e.emitted.forEach((t,i)=>{
-if(i<e.accepted)sp('a',t);else{if(!e.bonus&&e.drafts[e.accepted]!=null)sp('x',e.drafts[e.accepted]);sp(e.bonus?'n':'s',t)}});
-const b=document.createElement('i');b.style.height=e.emitted.length/9*100+'%';b.title=`round ${e.round}: draft ${e.draft_ms.toFixed(0)}ms, verify ${e.verify_ms.toFixed(0)}ms`;$('bars').append(b)}
-else if(e.ev=='done'){R[e.mode]=e;metrics();if(e.mode=='baseline'||!$('base').checked){es.close();$('go').disabled=false}}};
-es.onerror=()=>{es.close();$('go').disabled=false}};metrics();
+if(e.ev=='error')end('Error: '+e.msg);
+else if(e.ev=='round'&&e.mode=='speculative'){rounds.push(e);e.emitted.forEach((t,i)=>{const s=document.createElement('span');
+if(i<e.accepted)s.className='a';else{if(!e.bonus&&e.drafts[e.accepted]!=null){const x=document.createElement('span');x.className='x';x.textContent=e.drafts[e.accepted];$('out').append(x)}s.className=e.bonus?'n':'s'}
+s.textContent=t;$('out').append(s)});render()}
+else if(e.ev=='done'){R[e.mode]=e;render();if(e.mode=='speculative'&&$('base').checked)$('status').textContent='Running plain decoding for comparison…';else end('Done.')}};
+es.onerror=()=>{if($('go').disabled)end('Connection closed.')}};
+render();
 </script>
