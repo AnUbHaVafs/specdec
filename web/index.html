@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SpecViz</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--bd:#30363d;--tx:#e6edf3;--mu:#8b949e;--g:#3fb950;--o:#f0883e;--b:#58a6ff;--r:#f85149}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;padding:16px;max-width:1000px;margin:auto}
+h1{font-size:20px}.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px}label{display:flex;flex-direction:column;gap:4px;color:var(--mu);font-size:12px}
+input,select,textarea,button{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px;font:inherit}
+textarea{width:100%}button{background:#238636;border-color:#238636;cursor:pointer;padding:8px 16px}button:disabled{opacity:.5}
+#out{white-space:pre-wrap;line-height:1.7;min-height:80px}.a{color:var(--g)}.s{color:var(--o)}.n{color:var(--b)}
+.x{color:var(--r);text-decoration:line-through;font-size:12px;opacity:.8}
+.m{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.m div{background:var(--bg);border-radius:6px;padding:8px}
+.m b{display:block;font-size:20px}.m span{color:var(--mu);font-size:12px}
+#bars{display:flex;align-items:flex-end;gap:2px;height:70px}#bars i{flex:1;background:var(--g);min-width:2px;border-radius:2px 2px 0 0}
+.mu{color:var(--mu);font-size:12px}
+</style>
+<h1>SpecViz — speculative decoding, live</h1>
+<div class=card><textarea id=prompt rows=2>Explain what a KV cache is.</textarea><div class=row style=margin-top:8px>
+<label>Draft model<select id=draft></select></label><label>Target model<select id=target></select></label>
+<label>Speculation depth K: <b id=kv>4</b><input id=k type=range min=0 max=8 value=4></label>
+<label>Temperature<input id=temp type=number value=0.7 step=.1 min=.1 max=2 style=width:70px></label>
+<label>Max tokens<input id=max type=number value=64 min=8 max=256 style=width:80px></label>
+<label>Compare with baseline<input id=base type=checkbox checked></label>
+<button id=go style=align-self:end>Run</button></div></div>
+<div class=card><div id=out class=mu>Output appears here. <span class=a>green</span> accepted · <span class=s>orange</span> resampled by target · <span class=n>blue</span> bonus · <span class=x>red</span> rejected draft</div></div>
+<div class=card><div class=m id=met></div></div>
+<div class=card><div class=mu>Tokens emitted per round (taller = draft guessed better)</div><div id=bars></div></div>
+<script>
+const $=id=>document.getElementById(id),R={};
+fetch('/api/config').then(r=>r.json()).then(c=>{for(const r of['draft','target'])$(r).innerHTML=c[r].map(m=>`<option>${m}</option>`).join('');$('max').max=c.max_tokens});
+$('k').oninput=()=>$('kv').textContent=$('k').value;
+const sp=(c,t)=>{const e=document.createElement('span');e.className=c;e.textContent=t;$('out').append(e)};
+function metrics(){const s=R.speculative,b=R.baseline,f=(v,d=1)=>v==null?'–':v.toFixed(d);
+$('met').innerHTML=[[f(s?.tok_per_s),'tokens/sec (speculative)'],[f(b?.tok_per_s),'tokens/sec (baseline)'],
+[s&&b?f(s.tok_per_s/b.tok_per_s,2)+'×':'–','speedup'],[s?.acceptance==null?'–':f(s.acceptance*100,0)+'%','acceptance rate'],
+[f(s?.tokens_per_round,2),'tokens / round']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}
+$('go').onclick=()=>{$('go').disabled=true;$('out').textContent='';$('bars').innerHTML='';for(const k in R)delete R[k];metrics();
+const q=new URLSearchParams({prompt:$('prompt').value,draft:$('draft').value,target:$('target').value,k:$('k').value,
+temperature:$('temp').value,max_tokens:$('max').value,baseline:$('base').checked?1:0}),es=new EventSource('/api/run?'+q);
+es.onmessage=m=>{const e=JSON.parse(m.data);
+if(e.ev=='error'){$('out').textContent='Error: '+e.msg;es.close();$('go').disabled=false}
+else if(e.ev=='round'&&e.mode=='speculative'){e.emitted.forEach((t,i)=>{
+if(i<e.accepted)sp('a',t);else{if(!e.bonus&&e.drafts[e.accepted]!=null)sp('x',e.drafts[e.accepted]);sp(e.bonus?'n':'s',t)}});
+const b=document.createElement('i');b.style.height=e.emitted.length/9*100+'%';b.title=`round ${e.round}: draft ${e.draft_ms.toFixed(0)}ms, verify ${e.verify_ms.toFixed(0)}ms`;$('bars').append(b)}
+else if(e.ev=='done'){R[e.mode]=e;metrics();if(e.mode=='baseline'||!$('base').checked){es.close();$('go').disabled=false}}};
+es.onerror=()=>{es.close();$('go').disabled=false}};metrics();
+</script>
