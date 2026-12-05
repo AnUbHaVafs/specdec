@@ -16,11 +16,11 @@ def main():
     ap.add_argument("--ks", type=int, nargs="+", default=[0, 2, 3, 4, 6])
     ap.add_argument("--new-tokens", type=int, default=128)
     ap.add_argument("--temperature", type=float, default=0.7)
-    ap.add_argument("--out", default="results.json")
+    ap.add_argument("--out", default="results.json"); ap.add_argument("--no-cache", action="store_true"); ap.add_argument("--split-target", action="store_true")
     a = ap.parse_args()
 
-    draft = HFLM(a.draft, temperature=a.temperature)
-    target = HFLM(a.target, temperature=a.temperature)
+    draft = HFLM(a.draft, temperature=a.temperature, use_cache=not a.no_cache)
+    target = HFLM(a.target, temperature=a.temperature, use_cache=not a.no_cache, split=a.split_target)
     assert draft.tokenizer.get_vocab() == target.tokenizer.get_vocab(), "tokenizers differ"
     tok = target.tokenizer
 

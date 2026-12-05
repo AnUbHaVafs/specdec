@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>specdec results</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font:15px/1.6 system-ui,sans-serif;padding:20px;max-width:900px;margin:auto}
+a{color:#58a6ff}.mu{color:#8b949e}.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px;margin:14px 0}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.k div{background:#0d1117;border-radius:6px;padding:10px}
+.k b{display:block;font-size:24px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid #30363d;text-align:right}
+th:first-child,td:first-child{text-align:left}.w{overflow-x:auto}svg{width:100%;height:auto}
+</style>
+<h1>Speculative decoding from scratch: measured results</h1>
+<p class=mu>Recorded from real runs on Kaggle (2× Tesla T4, fp16, Hugging Face transformers). Not a live demo. Code and tests: <a href="https://github.com/AnUbHaVafs/specdec">github.com/AnUbHaVafs/specdec</a></p>
+<div class="card k">
+<div><b>1.07×</b><span class=mu>best speedup (7B target, K=1)</span></div>
+<div><b>73%</b><span class=mu>draft acceptance at K=1</span></div>
+<div><b>0.5B → 7B</b><span class=mu>draft → target (Qwen2.5)</span></div>
+<div><b>3 configs</b><span class=mu>3B no cache, 3B cache, 7B cache</span></div></div>
+<div class=card><b>Speedup vs plain decoding</b> <span class=mu>(above 1.0 = faster)</span><svg id=c viewBox="0 0 640 300"></svg></div>
+<div class="card w"><table id=t></table></div>
+<div class=card><b>What the data shows</b>
+<p>With a 3B target, the 0.5B draft is almost as slow per step as the target (both are limited by per-step overhead), so drafting costs about as much as it saves and speculation never beats baseline. KV-cache reuse sped up everything, but did not change that ratio.</p>
+<p>With a 7B target, one verification pass is much more expensive than a draft step, and speculation wins by a small margin. Gains shrink as K grows because acceptance falls (73% at K=1 to 59% at K=3), so the extra drafted tokens are increasingly wasted.</p>
+<p class=mu>Method: Qwen2.5-0.5B-Instruct drafts, Qwen2.5-3B/7B-Instruct verifies, modified rejection sampling (Leviathan et al. 2023), temperature 0.7, 3 prompts per setting, one run per K, baseline = average of two K=0 runs. Small sample: treat differences of a few percent as indicative, not proven. The sampling is unit-tested to preserve the target model's distribution.</p></div>
+<script>
+const C={"3B target, no KV cache":["#f0883e",[[0,16.24,,1],[2,16.88,.695,2.39],[3,15.42,.627,2.88],[4,13.20,.504,3.01],[6,11.08,.427,3.56]]],
+"3B target, KV cache":["#a371f7",[[0,19.47,,1],[2,18.77,.660,2.32],[3,17.88,.627,2.88],[4,14.18,.454,2.82],[6,12.74,.434,3.60]]],
+"7B target, KV cache":["#3fb950",[[0,14.37,,1],[1,15.41,.727,1.73],[2,15.19,.645,2.29],[3,14.47,.591,2.77]]]};
+const X=k=>50+k*90,Y=v=>260-(v-.6)/.5*230;let s='';
+for(const v of[.6,.7,.8,.9,1,1.1])s+=`<line x1=50 x2=600 y1=${Y(v)} y2=${Y(v)} stroke="${v==1?'#8b949e':'#30363d'}" ${v==1?'stroke-dasharray=4':''}/><text x=8 y=${Y(v)+4} fill=#8b949e font-size=12>${v.toFixed(1)}×</text>`;
+for(let k=1;k<=6;k++)s+=`<text x=${X(k)-3} y=285 fill=#8b949e font-size=12>${k}</text>`;
+s+='<text x=270 y=298 fill=#8b949e font-size=12>speculation depth K</text>';let leg=0,rows='<tr><th>config<th>K<th>tok/s<th>speedup<th>acceptance<th>tokens/round';
+for(const[n,[c,d]]of Object.entries(C)){const b=d[0][1],p=d.slice(1);
+s+=`<polyline fill=none stroke=${c} stroke-width=2 points="${p.map(r=>X(r[0])+','+Y(r[1]/b)).join(' ')}"/>`+p.map(r=>`<circle cx=${X(r[0])} cy=${Y(r[1]/b)} r=4 fill=${c}/>`).join('')+
+`<rect x=${60+leg*190} y=8 width=10 height=10 fill=${c}/><text x=${75+leg*190} y=17 fill=#e6edf3 font-size=12>${n}</text>`;leg++;
+rows+=`<tr><td>${n}<td>0 (base)<td>${b.toFixed(1)}<td>1.00×<td>–<td>1.00`+p.map(r=>`<tr><td><td>${r[0]}<td>${r[1].toFixed(1)}<td>${(r[1]/b).toFixed(2)}×<td>${Math.round(r[2]*100)}%<td>${r[3].toFixed(2)}`).join('')}
+document.getElementById('c').innerHTML=s;document.getElementById('t').innerHTML=rows;
+</script>

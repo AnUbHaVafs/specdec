@@ -53,7 +53,8 @@ class GenerationResult:
 
 
 def _sample(probs: np.ndarray, rng: np.random.Generator) -> int:
-    return int(rng.choice(len(probs), p=probs))
+    probs = np.asarray(probs, dtype=np.float64)
+    return int(rng.choice(len(probs), p=probs / probs.sum()))
 
 
 def speculative_step(
